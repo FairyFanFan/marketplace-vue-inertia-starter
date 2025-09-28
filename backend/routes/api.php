@@ -100,3 +100,29 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'tenant'])->group(function (
         ]);
     });
 });
+
+// E-commerce routes (Phase 3)
+Route::prefix('store')->middleware(['tenant'])->group(function () {
+    // Cart management
+    Route::get('/cart', [Store\CartController::class, 'show']);
+    Route::post('/cart/add', [Store\CartController::class, 'addItem']);
+    Route::put('/cart/items/{item}', [Store\CartController::class, 'updateItem']);
+    Route::delete('/cart/items/{item}', [Store\CartController::class, 'removeItem']);
+    Route::delete('/cart/clear', [Store\CartController::class, 'clear']);
+    
+    // Checkout process
+    Route::get('/checkout/summary', [Store\CheckoutController::class, 'summary']);
+    Route::post('/checkout/process', [Store\CheckoutController::class, 'process']);
+});
+
+// Admin e-commerce routes (Phase 3)
+Route::prefix('admin')->middleware(['auth:sanctum', 'tenant'])->group(function () {
+    // Order management
+    Route::apiResource('orders', Admin\OrderController::class);
+    Route::post('/orders/{order}/status', [Admin\OrderController::class, 'updateStatus']);
+    Route::post('/orders/{order}/payment-status', [Admin\OrderController::class, 'updatePaymentStatus']);
+    
+    // Customer management
+    Route::apiResource('customers', Admin\CustomerController::class);
+    Route::get('/customers/{customer}/orders', [Admin\CustomerController::class, 'orders']);
+});
