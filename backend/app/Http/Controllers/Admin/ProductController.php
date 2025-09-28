@@ -191,3 +191,65 @@ class ProductController extends Controller
         return "{$prefix}-{$timestamp}-{$random}";
     }
 }
+
+    /**
+     * Upload image for product
+     */
+    public function uploadImage(Request $request, Product $product): JsonResponse
+    {
+        $tenant = $request->attributes->get('tenant');
+        
+        // Ensure product belongs to current tenant
+        if ($product->tenant_id !== $tenant->id) {
+            return response()->json(['error' => 'Product not found'], 404);
+        }
+        
+        $validated = $request->validate([
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+        
+        // Store image
+        $imagePath = $request->file('image')->store('products/' . $tenant->id, 'public');
+        
+        // Update product images
+        $currentImages = $product->images ?? [];
+        $currentImages[] = $imagePath;
+        
+        $product->update(['images' => $currentImages]);
+        
+        return response()->json([
+            'message' => 'Image uploaded successfully',
+            'image_path' => $imagePath,
+            'images' => $product->images
+        ]);
+    }
+
+    /**
+     * Remove image from product
+     */
+    public function removeImage(Request $request, Product $product): JsonResponse
+    {
+        $tenant = $request->attributes->get('tenant');
+        
+        // Ensure product belongs to current tenant
+        if ($product->tenant_id !== $tenant->id) {
+            return response()->json(['error' => 'Product not found'], 404);
+        }
+        
+        $validated = $request->validate([
+            'image_path' => 'required|string',
+        ]);
+        
+        $currentImages = $product->images ?? [];
+        $updatedImages = array_filter($currentImages, function($path) use ($validated) {
+            return $path !== $validated['image_path'];
+        });
+        
+        $product->update(['images' => array_values($updatedImages)]);
+        
+        return response()->json([
+            'message' => 'Image removed successfully',
+            'images' => $product->images
+        ]);
+    }
+}

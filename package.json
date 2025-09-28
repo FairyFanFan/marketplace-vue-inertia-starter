@@ -12,6 +12,9 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@vueuse/core": "^13.9.0",
+    "axios": "^1.12.2",
+    "pinia": "^3.0.3",
     "vue": "^3.4.0"
   },
   "devDependencies": {
@@ -26,4 +29,4 @@
     "vitest": "^0.34.6",
     "web-vitals": "^4.0.0"
   }
-} 
+}
